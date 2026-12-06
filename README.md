@@ -398,8 +398,9 @@ Helper request: `app.ParseDataTables(c)`.
 - **Footer fixed** di bawah.
 - **FilePond** (upload file) — contoh: upload **logo** di halaman **Pengaturan**
   (`POST /setting/json/upload`, file disimpan di `web/static/uploads/`).
-- **Leaflet** (peta) — **location picker** di Pengaturan (klik peta / geser marker → mengisi `lokasi` = `lat,lng`).
-  Tile peta diambil dari **OpenStreetMap** (butuh koneksi internet saat memilih lokasi).
+- **Leaflet** (peta) — **location picker** di Pengaturan: klik peta / geser marker, tombol **Lokasi Saya** (GPS browser),
+  dan **pencarian tempat** (Nominatim/OpenStreetMap) → mengisi `lokasi` = `lat,lng`.
+  Peta & pencarian butuh koneksi internet; GPS butuh HTTPS/localhost.
 
 Helper CRUD: `initCrudTable({ table, url, columns })` (lihat `web/static/js/crud.js`).
 

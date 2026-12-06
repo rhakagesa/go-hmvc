@@ -45,9 +45,28 @@
         </div>
 
         <div class="col-12">
-          <label class="form-label">Lokasi (klik peta atau isi manual: <code>lat,lng</code>)</label>
+          <label class="form-label">Lokasi</label>
+          {{if .can_edit}}
+          <div class="row g-2 mb-2">
+            <div class="col-12 col-md-7">
+              <div class="position-relative">
+                <div class="input-group">
+                  <input type="text" id="lokasiSearch" class="form-control" placeholder="Cari tempat… (mis. Ubud, Bali)">
+                  <button class="btn btn-outline-secondary" type="button" id="btnSearch"><i class="bi bi-search"></i></button>
+                </div>
+                <div id="searchResults" class="list-group position-absolute w-100 shadow" style="z-index:1050;display:none;max-height:240px;overflow:auto"></div>
+              </div>
+            </div>
+            <div class="col-12 col-md-5">
+              <button class="btn btn-outline-primary w-100" type="button" id="btnMyLocation">
+                <i class="bi bi-geo-alt me-1"></i> Lokasi Saya
+              </button>
+            </div>
+          </div>
+          {{end}}
           <input name="lokasi" id="lokasi" class="form-control mb-2" value="{{.s.lokasi}}" placeholder="-8.506854,115.262482" {{if not .can_edit}}disabled{{end}}>
-          <div id="map" class="border rounded" style="height:260px"></div>
+          <div id="map" class="border rounded" style="height:300px"></div>
+          <div class="form-text">Klik peta, cari alamat, atau pakai lokasi GPS. Koordinat tersimpan otomatis (format <code>lat,lng</code>).</div>
         </div>
 
         <div class="col-12"><hr class="my-1"><span class="text-muted small">Media Sosial</span></div>
@@ -119,14 +138,60 @@ $(function(){
   }
   var map = L.map('map').setView([lat, lng], zoom);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap'
+    maxZoom: 19, attribution: '&copy; OpenStreetMap'
   }).addTo(map);
   var marker = L.marker([lat, lng], { draggable: true }).addTo(map);
   function setPos(ll) { lokasiInput.value = ll.lat.toFixed(6) + ',' + ll.lng.toFixed(6); }
+  function goto(ll, z) { if (z) map.setView(ll, z); else map.setView(ll, 16); marker.setLatLng(ll); setPos(ll); }
   marker.on('dragend', function(){ setPos(marker.getLatLng()); });
   map.on('click', function(e){ marker.setLatLng(e.latlng); setPos(e.latlng); });
   setTimeout(function(){ map.invalidateSize(); }, 300);
+
+  // ---- Lokasi Saya (GPS browser) ----
+  document.getElementById('btnMyLocation').addEventListener('click', function(){
+    if (!navigator.geolocation) { toastErr('GPS tidak didukung browser'); return; }
+    toastOk('Mengambil lokasi…');
+    navigator.geolocation.getCurrentPosition(function(pos){
+      goto({ lat: pos.coords.latitude, lng: pos.coords.longitude }, 16);
+      toastOk('Lokasi saat ini diambil');
+    }, function(){
+      toastErr('Gagal mengambil lokasi. Izinkan akses lokasi (perlu HTTPS/localhost).');
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  });
+
+  // ---- Pencarian tempat (Nominatim / OpenStreetMap) ----
+  var box = document.getElementById('searchResults');
+  function hideResults(){ box.style.display = 'none'; }
+  function doSearch(){
+    var q = document.getElementById('lokasiSearch').value.trim();
+    if (!q) return;
+    box.style.display = 'block';
+    box.innerHTML = '<div class="list-group-item text-muted">Mencari…</div>';
+    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+      .then(function(r){ return r.json(); })
+      .then(function(list){
+        box.innerHTML = '';
+        if (!list || !list.length) { box.innerHTML = '<div class="list-group-item text-muted">Tidak ditemukan</div>'; return; }
+        list.forEach(function(it){
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'list-group-item list-group-item-action';
+          btn.textContent = it.display_name;
+          btn.addEventListener('click', function(){
+            goto({ lat: parseFloat(it.lat), lng: parseFloat(it.lon) }, 16);
+            hideResults();
+            toastOk('Lokasi dipilih');
+          });
+          box.appendChild(btn);
+        });
+      })
+      .catch(function(){ box.innerHTML = '<div class="list-group-item text-danger">Pencarian gagal</div>'; });
+  }
+  document.getElementById('btnSearch').addEventListener('click', doSearch);
+  document.getElementById('lokasiSearch').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); doSearch(); } });
+  document.addEventListener('click', function(e){
+    if (!e.target.closest('#searchResults') && e.target.id !== 'btnSearch') hideResults();
+  });
   {{end}}
 
   // ---- Simpan ----
