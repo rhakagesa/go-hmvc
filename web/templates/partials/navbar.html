@@ -27,12 +27,10 @@
           <li><h6 class="dropdown-header">Halo, {{if .auth}}{{.auth.Name}}{{end}}!</h6></li>
           <li><a class="dropdown-item" href="#"><i class="icon-mid bi bi-person me-2"></i> Profil</a></li>
           <li>
-            <div class="dropdown-item d-flex justify-content-between align-items-center" onclick="event.stopPropagation();">
-              <span><i class="icon-mid bi bi-moon-stars me-2"></i> Mode Gelap</span>
-              <div class="form-check form-switch mb-0">
-                <input class="form-check-input" type="checkbox" role="switch" id="toggle-dark" style="cursor:pointer" aria-label="Mode gelap">
-              </div>
-            </div>
+            <a class="dropdown-item" href="#" id="themeToggleAction">
+              <i class="icon-mid bi bi-moon-stars me-2" id="themeToggleIcon"></i>
+              <span id="themeToggleText">Mode Gelap</span>
+            </a>
           </li>
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item" href="/logout"><i class="icon-mid bi bi-box-arrow-left me-2"></i> Logout</a></li>
