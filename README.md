@@ -8,6 +8,7 @@ dengan pola yang mengikuti gaya **HMVC CodeIgniter** (`MT_Controller` / `MT_Mode
 - **html/template** (server-rendered)
 - **Mazer (Bootstrap 5)** + **DataTables (+Responsive)** + **Select2** + **SweetAlert2**
 - Ikon: **Bootstrap Icons** + **FontAwesome** (semua asset **lokal**, tanpa CDN)
+- Panel admin siap pakai: **Dashboard, Pengguna, Role & Akses (access tree), Pengaturan (upload logo + location picker)**
 
 Tujuannya: tinggal **"comot"** komponen Mazer dan menyalin pola modul yang sudah ada.
 
@@ -394,7 +395,7 @@ Helper request: `app.ParseDataTables(c)`.
 - **SweetAlert2** untuk toast/konfirmasi (`toastOk`, `toastErr` di `web/static/js/crud.js`).
 - **Aksi tabel** ikon saja (`aksiIcons(id)` — ubah/hapus) sejajar horizontal.
 - Ikon: **Bootstrap Icons** (`bi bi-*`) — sudah dibundel di `app.css`; **FontAwesome** (`fa-*`) tersedia.
-- **Dark/light toggle** di sidebar (`#toggle-dark`).
+- **Toggle tema** di dropdown user: item **"Mode Gelap"/"Mode Terang"** yang label & ikonnya menyesuaikan tema aktif (`web/static/js/theme.js`).
 - **Footer fixed** di bawah.
 - **FilePond** (upload file) — contoh: upload **logo** di halaman **Pengaturan**
   (`POST /setting/json/upload`, file disimpan di `web/static/uploads/`).
@@ -439,6 +440,24 @@ bisa disalin dari `.vendor-src/mazer/` (lokal, gitignored) ke `web/static/vendor
 
 ---
 
-## 14. Lisensi
+## 14. Modul Bawaan & Cara Pakai
+
+- **Dashboard** (`/dashboard`) — ringkasan jumlah Pengguna / Role / Aktivitas.
+- **Pengguna** (`/user`) — CRUD user (tambah/ubah/hapus dengan soft delete) + atur **role** (Select2).
+  Jadi **acuan pola** untuk modul buatan sendiri (lihat bagian 6).
+- **Role & Akses** (`/role`) — kelola role + **Access Tree** (centang menu & aksi) yang disimpan ke `role_permissions`.
+  Gunakan untuk mengatur hak akses tiap role. `super_admin` otomatis punya semua akses.
+- **Pengaturan** (`/setting`) — data aplikasi (single row):
+  - **Nama aplikasi** & **logo** — upload logo via **FilePond** (tersimpan di `web/static/uploads/`).
+    Nama & logo otomatis muncul di **sidebar** dan **judul halaman**.
+  - **Location picker** via **Leaflet**: klik peta / geser marker, tombol **Lokasi Saya** (GPS browser),
+    atau **cari tempat** (Nominatim/OpenStreetMap). Hasil tersimpan sebagai `lat,lng` di `lokasi`.
+  - Timezone, alamat, telepon, dan **media sosial** (facebook, instagram, twitter/X, youtube, tiktok, whatsapp).
+
+> Akun awal: `admin@example.com` / `admin123` (role `super_admin`).
+
+---
+
+## 15. Lisensi
 
 MIT.
