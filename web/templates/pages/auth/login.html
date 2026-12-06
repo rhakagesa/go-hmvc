@@ -1,0 +1,18 @@
+{{define "content"}}
+<h1 class="auth-title">Masuk</h1>
+<p class="auth-subtitle mb-4">Masuk ke {{.app_name}}</p>
+<form action="/login" method="post">
+  <div class="form-group position-relative has-icon-left mb-4">
+    <input type="email" name="email" class="form-control form-control-xl" placeholder="Email" required autofocus>
+    <div class="form-control-icon"><i class="bi bi-envelope"></i></div>
+  </div>
+  <div class="form-group position-relative has-icon-left mb-4">
+    <input type="password" name="password" class="form-control form-control-xl" placeholder="Kata sandi" required>
+    <div class="form-control-icon"><i class="bi bi-shield-lock"></i></div>
+  </div>
+  <button class="btn btn-primary btn-block btn-lg shadow-lg mt-3 w-100">Masuk</button>
+</form>
+<div class="text-center mt-4">
+  <p class="text-muted">Akun demo: <b>admin@example.com</b> / <b>admin123</b></p>
+</div>
+{{end}}

@@ -1,0 +1,18 @@
+{{define "navbar"}}
+<nav class="navbar navbar-expand navbar-light">
+  <div class="container-fluid">
+    <button class="btn" id="sidebarToggle"><i class="bi bi-list fs-4"></i></button>
+    <div class="ms-auto">
+      <div class="dropdown">
+        <button class="btn dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle fs-5"></i>
+          <span>{{if .auth}}{{.auth.Name}}{{end}}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="/logout"><i class="bi bi-box-arrow-right"></i> Keluar</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+{{end}}
