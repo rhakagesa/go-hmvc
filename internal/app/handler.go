@@ -65,8 +65,11 @@ func (h *BaseHandler) Settings() map[string]any {
 	}
 	row := rows[0]
 	for k, v := range row {
-		if b, ok := v.([]byte); ok {
-			row[k] = string(b)
+		switch t := v.(type) {
+		case []byte:
+			row[k] = string(t)
+		case nil:
+			row[k] = ""
 		}
 	}
 	return row

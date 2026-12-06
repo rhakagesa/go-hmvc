@@ -52,6 +52,14 @@ var menuList = []Menu{
 			{Code: "DELETE", Label: "Hapus"},
 		},
 	},
+	{
+		Code: "SETTING", Label: "Pengaturan", Group: "system",
+		Icon: "bi bi-gear-fill", URL: "/setting",
+		Actions: []Action{
+			{Code: "OPEN", Label: "Lihat"},
+			{Code: "EDIT", Label: "Ubah"},
+		},
+	},
 }
 
 // Groups mengembalikan daftar grup.

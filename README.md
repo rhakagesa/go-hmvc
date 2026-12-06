@@ -86,7 +86,7 @@ internal/
   migrations/               # goose + sql/ (ter-embed)
   models/                   # model bersama (User, Role, Permission, ActivityLog, Setting)
   modules/                  # ← HMVC
-    auth/  dashboard/  user/  role/
+    auth/  dashboard/  user/  role/  setting/
   render/                   # renderer html/template (layout + partials + page)
   seed/                     # seeder (role, permission, superadmin, setting)
 web/

@@ -15,6 +15,7 @@ import (
 	"github.com/rhakagesa/go-hmvc/internal/modules/auth"
 	"github.com/rhakagesa/go-hmvc/internal/modules/dashboard"
 	"github.com/rhakagesa/go-hmvc/internal/modules/role"
+	"github.com/rhakagesa/go-hmvc/internal/modules/setting"
 	"github.com/rhakagesa/go-hmvc/internal/modules/user"
 	"github.com/rhakagesa/go-hmvc/internal/render"
 	"github.com/rhakagesa/go-hmvc/internal/seed"
@@ -69,6 +70,7 @@ func main() {
 	dashboard.Register(protected, dashboard.NewHandler(base))
 	user.Register(protected, user.NewHandler(base))
 	role.Register(protected, role.NewHandler(base))
+	setting.Register(protected, setting.NewHandler(base))
 
 	log.Printf("Go HMVC berjalan di %s (:%s)", cfg.AppURL, cfg.Port)
 	if err := r.Run(":" + cfg.Port); err != nil {

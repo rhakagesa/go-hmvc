@@ -1,0 +1,70 @@
+{{define "content"}}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Pengaturan</h5>
+    {{if not .can_edit}}<span class="badge bg-secondary">Hanya lihat</span>{{end}}
+  </div>
+  <div class="card-body">
+    <form id="formSetting">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Nama Aplikasi</label>
+          <input name="nama" class="form-control" value="{{.s.nama}}" {{if not .can_edit}}disabled{{end}}>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Timezone</label>
+          <input name="timezone" class="form-control" value="{{.s.timezone}}" placeholder="Asia/Jakarta" {{if not .can_edit}}disabled{{end}}>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Logo (path/URL)</label>
+          <input name="logo" class="form-control" value="{{.s.logo}}" {{if not .can_edit}}disabled{{end}}>
+          {{if .s.logo}}<div class="mt-2"><img src="{{.s.logo}}" alt="logo" style="max-height:48px"></div>{{end}}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Telepon</label>
+          <input name="telepon" class="form-control" value="{{.s.telepon}}" {{if not .can_edit}}disabled{{end}}>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Alamat</label>
+          <textarea name="alamat" class="form-control" rows="2" {{if not .can_edit}}disabled{{end}}>{{.s.alamat}}</textarea>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Lokasi (link/koordinat)</label>
+          <input name="lokasi" class="form-control" value="{{.s.lokasi}}" {{if not .can_edit}}disabled{{end}}>
+        </div>
+
+        <div class="col-12"><hr class="my-1"><span class="text-muted small">Media Sosial</span></div>
+        <div class="col-md-4"><label class="form-label">Facebook</label><input name="facebook" class="form-control" value="{{.s.facebook}}" {{if not .can_edit}}disabled{{end}}></div>
+        <div class="col-md-4"><label class="form-label">Instagram</label><input name="instagram" class="form-control" value="{{.s.instagram}}" {{if not .can_edit}}disabled{{end}}></div>
+        <div class="col-md-4"><label class="form-label">Twitter / X</label><input name="twitter" class="form-control" value="{{.s.twitter}}" {{if not .can_edit}}disabled{{end}}></div>
+        <div class="col-md-4"><label class="form-label">YouTube</label><input name="youtube" class="form-control" value="{{.s.youtube}}" {{if not .can_edit}}disabled{{end}}></div>
+        <div class="col-md-4"><label class="form-label">TikTok</label><input name="tiktok" class="form-control" value="{{.s.tiktok}}" {{if not .can_edit}}disabled{{end}}></div>
+        <div class="col-md-4"><label class="form-label">WhatsApp</label><input name="whatsapp" class="form-control" value="{{.s.whatsapp}}" {{if not .can_edit}}disabled{{end}}></div>
+      </div>
+
+      {{if .can_edit}}
+      <div class="mt-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Simpan</button>
+      </div>
+      {{end}}
+    </form>
+  </div>
+</div>
+{{end}}
+
+{{define "scripts"}}
+<script>
+$('#formSetting').on('submit', function(e){
+  e.preventDefault();
+  const data = {};
+  $(this).find('[name]').each(function(){ data[$(this).attr('name')] = $(this).val(); });
+  $.ajax({
+    url: '/setting/json/save', type: 'POST', contentType: 'application/json', data: JSON.stringify(data),
+    success: function(res){ toastOk(res.message); },
+    error: function(xhr){ toastErr(xhr.responseJSON ? xhr.responseJSON.message : 'Gagal menyimpan'); }
+  });
+});
+</script>
+{{end}}
