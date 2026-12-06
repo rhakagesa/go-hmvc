@@ -54,14 +54,14 @@ table.dataTable th:last-child {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(79, 70, 229, .12); /* brand Indigo */
-  color: #4F46E5;
+  background: rgba(24, 24, 27, .10); /* brand Charcoal */
+  color: #18181B;
   font-size: 1.15rem;
   flex: 0 0 40px;
 }
 [data-bs-theme="dark"] .navbar-top .user-avatar {
-  background: rgba(79, 70, 229, .25);
-  color: #a5b4fc;
+  background: rgba(255, 255, 255, .14);
+  color: #e4e4e7;
 }
 
 /* ===== Footer fixed di bawah ===== */
