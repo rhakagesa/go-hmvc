@@ -1,6 +1,12 @@
 package setting
 
 import (
+	"crypto/rand"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -70,4 +76,56 @@ func (h *Handler) JSONSave(c *gin.Context) {
 
 	app.LogActivity(h.DB, app.UserID(c), "setting", id, "updated", "Mengubah Pengaturan", data)
 	app.OK(c, "Pengaturan berhasil disimpan", nil)
+}
+
+// JSONUpload menerima file logo (multipart), menyimpan ke web/static/uploads,
+// dan mengembalikan path publik (FilePond memakai body response sebagai id).
+func (h *Handler) JSONUpload(c *gin.Context) {
+	if !h.Can(c, "SETTING", "EDIT") {
+		c.String(403, "Akses ditolak")
+		return
+	}
+
+	fh, err := c.FormFile("logo")
+	if err != nil {
+		if form, ferr := c.MultipartForm(); ferr == nil && form != nil {
+			for _, files := range form.File {
+				if len(files) > 0 {
+					fh = files[0]
+					break
+				}
+			}
+		}
+	}
+	if fh == nil {
+		c.String(400, "File tidak ditemukan")
+		return
+	}
+
+	ext := strings.ToLower(filepath.Ext(fh.Filename))
+	allowed := map[string]bool{".png": true, ".jpg": true, ".jpeg": true, ".webp": true, ".gif": true, ".svg": true}
+	if !allowed[ext] {
+		c.String(400, "Tipe file tidak diizinkan")
+		return
+	}
+
+	dir := filepath.Join("web", "static", "uploads")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		c.String(500, "Gagal menyiapkan folder")
+		return
+	}
+	name := fmt.Sprintf("%d_%s%s", time.Now().Unix(), randHex(6), ext)
+	if err := c.SaveUploadedFile(fh, filepath.Join(dir, name)); err != nil {
+		c.String(500, "Gagal menyimpan file")
+		return
+	}
+
+	c.Header("Content-Type", "text/plain")
+	c.String(200, "/static/uploads/"+name)
+}
+
+func randHex(n int) string {
+	b := make([]byte, n)
+	_, _ = rand.Read(b)
+	return hex.EncodeToString(b)
 }

@@ -1,3 +1,9 @@
+{{define "head"}}
+<link rel="stylesheet" href="/static/vendor/filepond/filepond.min.css">
+<link rel="stylesheet" href="/static/vendor/filepond/filepond-plugin-image-preview.min.css">
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+{{end}}
+
 {{define "content"}}
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
@@ -17,10 +23,17 @@
         </div>
 
         <div class="col-md-6">
-          <label class="form-label">Logo (path/URL)</label>
-          <input name="logo" class="form-control" value="{{.s.logo}}" {{if not .can_edit}}disabled{{end}}>
-          {{if .s.logo}}<div class="mt-2"><img src="{{.s.logo}}" alt="logo" style="max-height:48px"></div>{{end}}
+          <label class="form-label d-block">Logo</label>
+          <input type="hidden" name="logo" id="logoPath" value="{{.s.logo}}">
+          {{if .can_edit}}
+            <input type="file" id="logoFile" accept="image/*">
+            <div class="form-text">PNG/JPG/WEBP/SVG. File lama tetap dipakai bila tidak upload baru.</div>
+          {{else}}
+            {{if .s.logo}}<img src="{{.s.logo}}" alt="logo" style="max-height:56px">{{end}}
+          {{end}}
+          <div class="mt-2"><img id="logoPreview" src="{{.s.logo}}" alt="logo" style="max-height:56px;{{if not .s.logo}}display:none{{end}}"></div>
         </div>
+
         <div class="col-md-6">
           <label class="form-label">Telepon</label>
           <input name="telepon" class="form-control" value="{{.s.telepon}}" {{if not .can_edit}}disabled{{end}}>
@@ -30,9 +43,11 @@
           <label class="form-label">Alamat</label>
           <textarea name="alamat" class="form-control" rows="2" {{if not .can_edit}}disabled{{end}}>{{.s.alamat}}</textarea>
         </div>
+
         <div class="col-12">
-          <label class="form-label">Lokasi (link/koordinat)</label>
-          <input name="lokasi" class="form-control" value="{{.s.lokasi}}" {{if not .can_edit}}disabled{{end}}>
+          <label class="form-label">Lokasi (klik peta atau isi manual: <code>lat,lng</code>)</label>
+          <input name="lokasi" id="lokasi" class="form-control mb-2" value="{{.s.lokasi}}" placeholder="-8.506854,115.262482" {{if not .can_edit}}disabled{{end}}>
+          <div id="map" class="border rounded" style="height:260px"></div>
         </div>
 
         <div class="col-12"><hr class="my-1"><span class="text-muted small">Media Sosial</span></div>
@@ -55,15 +70,75 @@
 {{end}}
 
 {{define "scripts"}}
+<script src="/static/vendor/filepond/filepond.min.js"></script>
+<script src="/static/vendor/filepond/filepond-plugin-file-validate-type.min.js"></script>
+<script src="/static/vendor/filepond/filepond-plugin-file-validate-size.min.js"></script>
+<script src="/static/vendor/filepond/filepond-plugin-image-preview.min.js"></script>
+<script src="/static/vendor/filepond/filepond-plugin-image-resize.min.js"></script>
+<script src="/static/vendor/filepond/filepond-plugin-image-crop.min.js"></script>
+<script src="/static/vendor/filepond/filepond-plugin-image-exif-orientation.min.js"></script>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
 <script>
-$('#formSetting').on('submit', function(e){
-  e.preventDefault();
-  const data = {};
-  $(this).find('[name]').each(function(){ data[$(this).attr('name')] = $(this).val(); });
-  $.ajax({
-    url: '/setting/json/save', type: 'POST', contentType: 'application/json', data: JSON.stringify(data),
-    success: function(res){ toastOk(res.message); },
-    error: function(xhr){ toastErr(xhr.responseJSON ? xhr.responseJSON.message : 'Gagal menyimpan'); }
+$(function(){
+  {{if .can_edit}}
+  // ---- FilePond: upload logo ----
+  FilePond.registerPlugin(
+    FilePondPluginFileValidateType,
+    FilePondPluginFileValidateSize,
+    FilePondPluginImagePreview,
+    FilePondPluginImageResize,
+    FilePondPluginImageCrop,
+    FilePondPluginImageExifOrientation
+  );
+  const pond = FilePond.create(document.getElementById('logoFile'), {
+    allowImagePreview: true,
+    imagePreviewHeight: 120,
+    acceptedFileTypes: ['image/png','image/jpeg','image/webp','image/gif','image/svg+xml'],
+    maxFileSize: '10MB',
+    name: 'logo',
+    server: {
+      process: { url: '/setting/json/upload', headers: { 'X-Requested-With': 'XMLHttpRequest' } },
+      revert: null
+    }
+  });
+  pond.on('processfile', function(error, file){
+    if (error) { toastErr('Upload gagal'); return; }
+    var path = file.serverId;
+    document.getElementById('logoPath').value = path;
+    var p = document.getElementById('logoPreview'); p.src = path; p.style.display = '';
+    toastOk('Logo diunggah');
+  });
+
+  // ---- Leaflet: location picker ----
+  var lokasiInput = document.getElementById('lokasi');
+  var lat = -8.506854, lng = 115.262482, zoom = 12;
+  if (lokasiInput.value && lokasiInput.value.indexOf(',') > -1) {
+    var parts = lokasiInput.value.split(',');
+    var a = parseFloat(parts[0]), b = parseFloat(parts[1]);
+    if (!isNaN(a) && !isNaN(b)) { lat = a; lng = b; zoom = 15; }
+  }
+  var map = L.map('map').setView([lat, lng], zoom);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+  var marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+  function setPos(ll) { lokasiInput.value = ll.lat.toFixed(6) + ',' + ll.lng.toFixed(6); }
+  marker.on('dragend', function(){ setPos(marker.getLatLng()); });
+  map.on('click', function(e){ marker.setLatLng(e.latlng); setPos(e.latlng); });
+  setTimeout(function(){ map.invalidateSize(); }, 300);
+  {{end}}
+
+  // ---- Simpan ----
+  $('#formSetting').on('submit', function(e){
+    e.preventDefault();
+    const data = {};
+    $(this).find('[name]').each(function(){ data[$(this).attr('name')] = $(this).val(); });
+    $.ajax({
+      url: '/setting/json/save', type: 'POST', contentType: 'application/json', data: JSON.stringify(data),
+      success: function(res){ toastOk(res.message); },
+      error: function(xhr){ toastErr(xhr.responseJSON ? xhr.responseJSON.message : 'Gagal menyimpan'); }
+    });
   });
 });
 </script>

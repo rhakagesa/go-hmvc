@@ -5,3 +5,5 @@ bin/
 .DS_Store
 .vendor-src/
 theme/node_modules/
+web/static/uploads/*
+!web/static/uploads/.gitkeep

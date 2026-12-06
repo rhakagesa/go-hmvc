@@ -396,6 +396,10 @@ Helper request: `app.ParseDataTables(c)`.
 - Ikon: **Bootstrap Icons** (`bi bi-*`) — sudah dibundel di `app.css`; **FontAwesome** (`fa-*`) tersedia.
 - **Dark/light toggle** di sidebar (`#toggle-dark`).
 - **Footer fixed** di bawah.
+- **FilePond** (upload file) — contoh: upload **logo** di halaman **Pengaturan**
+  (`POST /setting/json/upload`, file disimpan di `web/static/uploads/`).
+- **Leaflet** (peta) — **location picker** di Pengaturan (klik peta / geser marker → mengisi `lokasi` = `lat,lng`).
+  Tile peta diambil dari **OpenStreetMap** (butuh koneksi internet saat memilih lokasi).
 
 Helper CRUD: `initCrudTable({ table, url, columns })` (lihat `web/static/js/crud.js`).
 
