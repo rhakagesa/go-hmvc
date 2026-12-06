@@ -63,3 +63,23 @@ table.dataTable th:last-child {
   background: rgba(79, 70, 229, .25);
   color: #a5b4fc;
 }
+
+/* ===== Footer fixed di bawah ===== */
+.app-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  margin: 0;
+  padding: .65rem 1.5rem;
+  background: var(--bs-body-bg);
+  border-top: 1px solid var(--bs-border-color);
+  font-size: .85rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+@media (min-width: 1200px) {
+  .app-footer { left: 300px; }
+}
+/* beri ruang agar konten tidak tertutup footer fixed */
+#main-content { padding-bottom: 64px; }
