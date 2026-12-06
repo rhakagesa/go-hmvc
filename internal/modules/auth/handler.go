@@ -29,6 +29,7 @@ func (h *Handler) Login(c *gin.Context) {
 	var u models.User
 	err := h.DB.Where("email = ? AND deleted_at IS NULL", email).First(&u).Error
 	if err != nil || !u.IsActive || bcrypt.CompareHashAndPassword([]byte(u.Password), []byte(password)) != nil {
+		c.Set("login_failed", true)
 		app.Flash(c, "error", "Email atau kata sandi salah")
 		c.Redirect(302, "/login")
 		return

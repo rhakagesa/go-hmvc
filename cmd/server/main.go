@@ -2,6 +2,8 @@ package main
 
 import (
 	"log"
+	"net/http"
+	"time"
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/cookie"
@@ -23,6 +25,15 @@ import (
 
 func main() {
 	cfg := config.Load()
+
+	// Cek keamanan konfigurasi produksi
+	if cfg.IsProduction() {
+		sec := cfg.SessionSecret
+		if sec == "" || sec == "ubah-secret-ini" || sec == "ubah-secret-ini-di-produksi" || len(sec) < 32 {
+			log.Fatal("SESSION_SECRET tidak aman: set nilai acak minimal 32 karakter di .env")
+		}
+	}
+	app.SetProduction(cfg.IsProduction())
 
 	database.EnsureDatabase(cfg)
 	db := database.Connect(cfg)
@@ -47,8 +58,20 @@ func main() {
 
 	r := gin.Default()
 
+	// Jangan percaya proxy apa pun secara default (cegah spoof X-Forwarded-For).
+	_ = r.SetTrustedProxies(nil)
+
+	// Header keamanan dasar
+	r.Use(middleware.SecurityHeaders())
+
 	store := cookie.NewStore([]byte(cfg.SessionSecret))
-	store.Options(sessions.Options{Path: "/", MaxAge: 86400 * 7, HttpOnly: true})
+	store.Options(sessions.Options{
+		Path:     "/",
+		MaxAge:   86400 * 7,
+		HttpOnly: true,
+		Secure:   cfg.IsProduction(),
+		SameSite: http.SameSiteLaxMode,
+	})
 	r.Use(sessions.Sessions("gohmvc", store))
 
 	r.Static("/static", "./web/static")
@@ -61,8 +84,9 @@ func main() {
 		c.Redirect(302, "/login")
 	})
 
-	// Publik (belum login)
-	auth.Register(r.Group(""), auth.NewHandler(base))
+	// Publik (belum login) — login dibatasi (anti brute force)
+	loginLimiter := middleware.LoginRateLimiter(5, 15*time.Minute)
+	auth.Register(r.Group(""), auth.NewHandler(base), loginLimiter)
 
 	// Terlindungi
 	protected := r.Group("")

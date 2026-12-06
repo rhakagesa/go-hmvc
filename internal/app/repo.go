@@ -230,6 +230,11 @@ func (r *BaseRepo) Save(c *gin.Context, data map[string]any) (uint64, error) {
 	idVal, hasID := data[r.pk()]
 	isEdit := hasID && !isEmptyValue(idVal) && toUint64(idVal) != 0
 
+	// Jangan pernah percaya kolom terlarang dari client (userstamps & soft-delete).
+	for _, k := range []string{"created_by", "updated_by", "deleted_by", "created_at", "updated_at", "deleted_at"} {
+		delete(data, k)
+	}
+
 	if isEdit {
 		id := toUint64(idVal)
 		old, _ := r.GetOne(id)

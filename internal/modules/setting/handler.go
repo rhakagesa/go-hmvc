@@ -4,6 +4,8 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -63,13 +65,13 @@ func (h *Handler) JSONSave(c *gin.Context) {
 	if id == 0 {
 		data["created_at"] = now
 		if err := h.DB.Table("settings").Create(data).Error; err != nil {
-			app.Fail(c, err.Error())
+			app.FailErr(c, err, "Gagal menyimpan pengaturan")
 			return
 		}
 		h.DB.Raw("SELECT LAST_INSERT_ID()").Scan(&id)
 	} else {
 		if err := h.DB.Table("settings").Where("id = ?", id).Updates(data).Error; err != nil {
-			app.Fail(c, err.Error())
+			app.FailErr(c, err, "Gagal menyimpan pengaturan")
 			return
 		}
 	}
@@ -103,9 +105,23 @@ func (h *Handler) JSONUpload(c *gin.Context) {
 	}
 
 	ext := strings.ToLower(filepath.Ext(fh.Filename))
-	allowed := map[string]bool{".png": true, ".jpg": true, ".jpeg": true, ".webp": true, ".gif": true, ".svg": true}
+	allowed := map[string]bool{".png": true, ".jpg": true, ".jpeg": true, ".webp": true, ".gif": true}
 	if !allowed[ext] {
 		c.String(400, "Tipe file tidak diizinkan")
+		return
+	}
+
+	// Validasi isi file benar-benar gambar (bukan hanya ekstensi).
+	f, err := fh.Open()
+	if err != nil {
+		c.String(400, "File tidak bisa dibaca")
+		return
+	}
+	head := make([]byte, 512)
+	n, _ := io.ReadFull(f, head)
+	_ = f.Close()
+	if !strings.HasPrefix(http.DetectContentType(head[:n]), "image/") {
+		c.String(400, "File harus berupa gambar")
 		return
 	}
 

@@ -2,6 +2,7 @@ package app
 
 import (
 	"io"
+	"log"
 	"net/http"
 	"time"
 
@@ -53,7 +54,12 @@ func (h *BaseHandler) RenderPage(c *gin.Context, page string, data map[string]an
 		return
 	}
 	if err := h.Renderer.Render(c.Writer, page, data); err != nil {
-		c.String(http.StatusInternalServerError, "render error: %v", err)
+		log.Println("[render error]", err)
+		msg := "Terjadi kesalahan saat memuat halaman"
+		if !IsProduction() {
+			msg = "render error: " + err.Error()
+		}
+		c.String(http.StatusInternalServerError, msg)
 	}
 }
 

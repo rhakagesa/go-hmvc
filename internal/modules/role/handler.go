@@ -76,7 +76,7 @@ func (h *Handler) JSONGetOne(c *gin.Context) {
 	}
 	row, err := h.repo.GetOne(id)
 	if err != nil {
-		app.Fail(c, err.Error())
+		app.FailErr(c, err, "Gagal menyimpan data role")
 		return
 	}
 	row["permission_ids"] = h.rolePermissionIDs(toUint(id))
@@ -110,7 +110,7 @@ func (h *Handler) JSONSave(c *gin.Context) {
 
 	id, err := h.repo.Save(c, body)
 	if err != nil {
-		app.Fail(c, err.Error())
+		app.FailErr(c, err, "Gagal menyimpan data role")
 		return
 	}
 	h.setPermissions(id, permIDs)
@@ -140,7 +140,7 @@ func (h *Handler) JSONDelete(c *gin.Context) {
 		return
 	}
 	if err := h.repo.Delete(c, id); err != nil {
-		app.Fail(c, err.Error())
+		app.FailErr(c, err, "Gagal menghapus data role")
 		return
 	}
 	app.OK(c, "Data berhasil dihapus", nil)
