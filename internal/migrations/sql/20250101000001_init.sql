@@ -63,10 +63,18 @@ CREATE TABLE IF NOT EXISTS `activity_logs` (
 
 CREATE TABLE IF NOT EXISTS `settings` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `nama_toko` VARCHAR(255) NULL,
-  `alamat` TEXT NULL,
-  `nomor_telepon` VARCHAR(50) NULL,
+  `nama` VARCHAR(255) NULL,
+  `logo` VARCHAR(255) NULL,
   `timezone` VARCHAR(100) NOT NULL DEFAULT 'Asia/Jakarta',
+  `alamat` TEXT NULL,
+  `telepon` VARCHAR(50) NULL,
+  `lokasi` VARCHAR(255) NULL,
+  `facebook` VARCHAR(255) NULL,
+  `instagram` VARCHAR(255) NULL,
+  `twitter` VARCHAR(255) NULL,
+  `youtube` VARCHAR(255) NULL,
+  `tiktok` VARCHAR(255) NULL,
+  `whatsapp` VARCHAR(50) NULL,
   `created_at` DATETIME NULL,
   `updated_at` DATETIME NULL,
   PRIMARY KEY (`id`)

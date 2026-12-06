@@ -75,7 +75,7 @@ func Run(db *gorm.DB) error {
 	var settingCount int64
 	db.Table("settings").Count(&settingCount)
 	if settingCount == 0 {
-		db.Exec("INSERT INTO settings (nama_toko, timezone, created_at, updated_at) VALUES (?,?,?,?)",
+		db.Exec("INSERT INTO settings (nama, timezone, created_at, updated_at) VALUES (?,?,?,?)",
 			"Go HMVC", "Asia/Jakarta", time.Now(), time.Now())
 	}
 

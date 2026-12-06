@@ -32,8 +32,15 @@ func (h *BaseHandler) RenderPage(c *gin.Context, page string, data map[string]an
 	if data == nil {
 		data = map[string]any{}
 	}
+
+	settings := h.Settings()
+	data["settings"] = settings
+	if v, ok := settings["nama"].(string); ok && v != "" {
+		data["app_name"] = v
+	} else {
+		data["app_name"] = h.AppName
+	}
 	data["auth"] = CurrentUser(c)
-	data["app_name"] = h.AppName
 	data["year"] = time.Now().Year()
 	data["flash_success"] = PullFlash(c, "success")
 	data["flash_error"] = PullFlash(c, "error")
@@ -46,6 +53,21 @@ func (h *BaseHandler) RenderPage(c *gin.Context, page string, data map[string]an
 	if err := h.Renderer.Render(c.Writer, page, data); err != nil {
 		c.String(http.StatusInternalServerError, "render error: %v", err)
 	}
+}
+
+// Settings mengambil baris settings (map), []byte dinormalkan menjadi string.
+func (h *BaseHandler) Settings() map[string]any {
+	rows := []map[string]any{}
+	if err := h.DB.Table("settings").Limit(1).Find(&rows).Error; err != nil || len(rows) == 0 {
+		return map[string]any{}
+	}
+	row := rows[0]
+	for k, v := range row {
+		if b, ok := v.([]byte); ok {
+			row[k] = string(b)
+		}
+	}
+	return row
 }
 
 // Can memeriksa izin modul ini.

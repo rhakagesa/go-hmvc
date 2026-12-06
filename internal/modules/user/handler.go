@@ -28,7 +28,6 @@ func (h *Handler) Index(c *gin.Context) {
 		"title":       "Pengguna",
 		"active_menu": "user",
 		"columns":     h.repo.ColumnsJSON(),
-		"fields":      h.repo.VisibleFields(),
 		"can": map[string]bool{
 			"create": h.Can(c, "USER", "CREATE"),
 			"edit":   h.Can(c, "USER", "EDIT"),
