@@ -9,6 +9,7 @@ function initCrudTable(cfg) {
     processing: true,
     serverSide: true,
     autoWidth: false,
+    responsive: true,
     dom: dom,
     ajax: { url: cfg.url + '/json/search', type: 'POST' },
     columns: cfg.columns,

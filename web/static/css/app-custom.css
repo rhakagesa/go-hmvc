@@ -148,6 +148,4 @@ body [class*=" bi-"]::before {
     flex-wrap: wrap;
     gap: .25rem;
   }
-  /* tabel boleh discroll horizontal bila kolom banyak */
-  .dataTables_wrapper { overflow-x: auto; }
 }
