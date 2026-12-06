@@ -31,3 +31,35 @@ table.dataTable th:last-child {
   white-space: nowrap;
   width: 1%;
 }
+
+/* ===== Blok pengguna di navbar: ikon + nama sejajar horizontal ===== */
+.navbar-top .user-menu-link {
+  text-decoration: none;
+  display: inline-flex;
+}
+.navbar-top .user-menu {
+  gap: .5rem;
+}
+.navbar-top .user-name {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.15;
+}
+.navbar-top .user-name h6,
+.navbar-top .user-name p {
+  margin: 0;
+}
+.navbar-top .user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(79, 70, 229, .12); /* brand Indigo */
+  color: #4F46E5;
+  font-size: 1.15rem;
+  flex: 0 0 40px;
+}
+[data-bs-theme="dark"] .navbar-top .user-avatar {
+  background: rgba(79, 70, 229, .25);
+  color: #a5b4fc;
+}
