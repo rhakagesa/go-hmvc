@@ -83,3 +83,42 @@ table.dataTable th:last-child {
 }
 /* beri ruang agar konten tidak tertutup footer fixed */
 #main-content { padding-bottom: 64px; }
+
+/* ===== Ikon selalu pas di tengah wadah ber-background ===== */
+/* Netralkan vertical-align:sub bawaan Mazer pada glyph ikon */
+body .bi::before,
+body [class^="bi-"]::before,
+body [class*=" bi-"]::before {
+  vertical-align: middle;
+}
+
+/* Wadah ikon: pastikan benar-benar center (persegi & lingkaran) */
+.stats-icon,
+.avatar,
+.user-avatar,
+.btn-icon,
+.icon-box,
+.sidebar-item .sidebar-link > i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.stats-icon i,
+.avatar i,
+.user-avatar i,
+.btn-icon i,
+.icon-box i {
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Avatar Mazer berbasis gambar; bila berisi ikon, pastikan center juga */
+.avatar > i,
+.avatar > .bi {
+  margin: 0;
+  line-height: 1;
+}
