@@ -122,3 +122,32 @@ body [class*=" bi-"]::before {
   margin: 0;
   line-height: 1;
 }
+
+/* ===== DataTables responsif (mobile) ===== */
+.dataTables_wrapper .dataTables_filter { text-align: right; }
+.dataTables_wrapper .dataTables_filter input {
+  min-width: 200px;
+  margin-left: .5rem;
+}
+.dataTables_wrapper .dataTables_length select { display: inline-block; width: auto; }
+.dataTables_wrapper table.dataTable { margin: 0 !important; }
+
+@media (max-width: 575.98px) {
+  .dataTables_wrapper .dataTables_length,
+  .dataTables_wrapper .dataTables_filter { text-align: left; width: 100%; }
+  .dataTables_wrapper .dataTables_filter input {
+    width: 100% !important;
+    min-width: 0;
+    margin: .25rem 0 0 0;
+  }
+  .dataTables_wrapper .dataTables_info,
+  .dataTables_wrapper .dataTables_paginate { text-align: center !important; }
+  .dataTables_wrapper .dataTables_paginate { margin-top: .5rem; }
+  .dataTables_wrapper .dataTables_paginate .pagination {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .25rem;
+  }
+  /* tabel boleh discroll horizontal bila kolom banyak */
+  .dataTables_wrapper { overflow-x: auto; }
+}

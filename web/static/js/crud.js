@@ -1,15 +1,23 @@
 // Utilitas CRUD generik untuk boilerplate Go HMVC.
 function initCrudTable(cfg) {
+  var dom = cfg.dom || (
+    '<"row align-items-center g-2 mb-2"<"col-12 col-sm-6"l><"col-12 col-sm-6"f>>' +
+    't' +
+    '<"row align-items-center g-2 mt-2"<"col-12 col-sm-5"i><"col-12 col-sm-7"p>>'
+  );
   return $(cfg.table).DataTable({
     processing: true,
     serverSide: true,
+    autoWidth: false,
+    dom: dom,
     ajax: { url: cfg.url + '/json/search', type: 'POST' },
     columns: cfg.columns,
     order: [],
     pageLength: 10,
     language: {
-      search: 'Cari:',
-      lengthMenu: 'Tampil _MENU_ data',
+      search: '',
+      searchPlaceholder: 'Cari…',
+      lengthMenu: 'Tampil _MENU_',
       info: 'Menampilkan _START_ - _END_ dari _TOTAL_',
       infoEmpty: 'Tidak ada data',
       infoFiltered: '(difilter dari _MAX_ total)',
