@@ -27,3 +27,21 @@ function toastOk(msg) {
 function toastErr(msg) {
   Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: msg || 'Gagal', showConfirmButton: false, timer: 3000 });
 }
+
+// Tombol aksi standar (ikon saja, sejajar horizontal).
+// can: {edit, delete}; fn: {edit, delete}
+function aksiIcons(id, opts) {
+  opts = opts || {};
+  var can = opts.can || (typeof CAN !== 'undefined' ? CAN : { edit: true, delete: true });
+  var editFn = opts.editFn || 'openEdit';
+  var deleteFn = opts.deleteFn || 'hapusData';
+  var html = '<div class="aksi-cell d-flex flex-nowrap justify-content-center gap-1">';
+  if (can.edit) {
+    html += '<button type="button" class="btn btn-sm btn-icon btn-warning" title="Ubah" aria-label="Ubah" onclick="' + editFn + '(' + id + ')"><i class="bi bi-pencil-square"></i></button>';
+  }
+  if (can.delete) {
+    html += '<button type="button" class="btn btn-sm btn-icon btn-danger" title="Hapus" aria-label="Hapus" onclick="' + deleteFn + '(' + id + ')"><i class="bi bi-trash"></i></button>';
+  }
+  html += '</div>';
+  return html;
+}

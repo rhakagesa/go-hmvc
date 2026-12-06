@@ -83,13 +83,8 @@ $(function(){
   });
 
   cols.push({
-    data: 'id', orderable: false, searchable: false,
-    render: function(id){
-      let html = '';
-      if (CAN.edit) html += '<button class="btn btn-sm btn-warning me-1" onclick="openEdit(' + id + ')">Ubah</button>';
-      if (CAN.delete) html += '<button class="btn btn-sm btn-danger" onclick="hapusData(' + id + ')">Hapus</button>';
-      return html;
-    }
+    data: 'id', orderable: false, searchable: false, className: 'text-center',
+    render: function(id){ return aksiIcons(id); }
   });
 
   table = initCrudTable({ table: '#datatable', url: '/user', columns: cols });
