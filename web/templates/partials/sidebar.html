@@ -11,13 +11,14 @@
     </div>
     <div class="sidebar-menu">
       <ul class="menu">
-        <li class="sidebar-title">Menu</li>
-        <li class="sidebar-item {{if eq .active_menu "dashboard"}}active{{end}}">
-          <a href="/dashboard" class="sidebar-link"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a>
-        </li>
-        <li class="sidebar-item {{if eq .active_menu "user"}}active{{end}}">
-          <a href="/user" class="sidebar-link"><i class="bi bi-people-fill"></i><span>Pengguna</span></a>
-        </li>
+        {{range .nav_groups}}
+          <li class="sidebar-title">{{.Label}}</li>
+          {{range .Menus}}
+            <li class="sidebar-item {{if eq .URL $.current_path}}active{{end}}">
+              <a href="{{.URL}}" class="sidebar-link"><i class="{{.Icon}}"></i><span>{{.Label}}</span></a>
+            </li>
+          {{end}}
+        {{end}}
       </ul>
     </div>
   </div>

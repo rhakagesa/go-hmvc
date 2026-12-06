@@ -41,6 +41,8 @@ func (h *BaseHandler) RenderPage(c *gin.Context, page string, data map[string]an
 		data["app_name"] = h.AppName
 	}
 	data["auth"] = CurrentUser(c)
+	data["nav_groups"] = h.NavGroups(c)
+	data["current_path"] = c.Request.URL.Path
 	data["year"] = time.Now().Year()
 	data["flash_success"] = PullFlash(c, "success")
 	data["flash_error"] = PullFlash(c, "error")

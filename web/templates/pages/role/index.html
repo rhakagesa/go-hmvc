@@ -1,0 +1,170 @@
+{{define "content"}}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Daftar Role</h5>
+    {{if .can.create}}<button class="btn btn-primary btn-sm" onclick="openCreate()"><i class="bi bi-plus-lg"></i> Tambah</button>{{end}}
+  </div>
+  <div class="card-body">
+    <table id="datatable" class="table table-striped table-hover" style="width:100%">
+      <thead>
+        <tr>
+          {{range .columns}}<th>{{.title}}</th>{{end}}
+          <th style="width:1%">Aksi</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="modalRole" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form id="formRole">
+        <div class="modal-header">
+          <h5 class="modal-title">Role & Akses</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id">
+          <div class="row g-3 mb-3">
+            <div class="col-md-5">
+              <label class="form-label">Nama Role</label>
+              <input name="nama" class="form-control" required>
+            </div>
+            <div class="col-md-7">
+              <label class="form-label">Keterangan</label>
+              <input name="keterangan" class="form-control">
+            </div>
+          </div>
+
+          <label class="form-label fw-bold">Hak Akses</label>
+          <div class="access-tree border rounded p-3" style="max-height:420px;overflow:auto">
+            {{range .tree}}
+              <div class="access-group mb-3">
+                <div class="text-uppercase small text-muted fw-bold mb-2">{{.Label}}</div>
+                {{range $menu := .Menus}}
+                  <div class="access-menu border rounded p-2 mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span class="fw-semibold">{{$menu.Label}}</span>
+                      <div class="form-check form-switch mb-0">
+                        <input class="form-check-input js-menu-all" type="checkbox" role="switch" id="all-{{$menu.Code}}">
+                        <label class="form-check-label small" for="all-{{$menu.Code}}">semua</label>
+                      </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3">
+                      {{range $a := $menu.Actions}}
+                        <div class="form-check">
+                          <input class="form-check-input js-perm" type="checkbox" value="{{$a.ID}}" id="perm{{$a.ID}}">
+                          <label class="form-check-label" for="perm{{$a.ID}}">{{$a.Label}}</label>
+                        </div>
+                      {{end}}
+                    </div>
+                  </div>
+                {{end}}
+              </div>
+            {{end}}
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{{end}}
+
+{{define "scripts"}}
+<script>
+const COLUMNS = {{toJSON .columns}};
+const CAN = {{toJSON .can}};
+let table;
+
+$(function(){
+  const cols = COLUMNS.map(function(c){
+    return { data: c.data, visible: c.visible !== false };
+  });
+  cols.push({
+    data: 'id', orderable: false, searchable: false, className: 'text-center',
+    render: function(id){ return aksiIcons(id); }
+  });
+  table = initCrudTable({ table: '#datatable', url: '/role', columns: cols });
+
+  $(document).on('change', '.js-menu-all', function(){
+    $(this).closest('.access-menu').find('.js-perm').prop('checked', this.checked);
+  });
+  $(document).on('change', '.js-perm', function(){
+    const $m = $(this).closest('.access-menu');
+    const total = $m.find('.js-perm').length;
+    const checked = $m.find('.js-perm:checked').length;
+    $m.find('.js-menu-all').prop('checked', total > 0 && total === checked);
+  });
+});
+
+function resetTree(){
+  $('.js-perm, .js-menu-all').prop('checked', false).prop('disabled', false);
+}
+
+function syncMenuAll(){
+  $('.access-menu').each(function(){
+    const $m = $(this);
+    const total = $m.find('.js-perm').length;
+    const checked = $m.find('.js-perm:checked').length;
+    $m.find('.js-menu-all').prop('checked', total > 0 && total === checked);
+  });
+}
+
+function openCreate(){
+  $('#formRole')[0].reset();
+  $('#formRole [name=id]').val('');
+  resetTree();
+  $('#modalRole').modal('show');
+}
+
+function openEdit(id){
+  $.post('/role/json/get_one', { id: id }, function(res){
+    const d = res.data || {};
+    if (!d.id) { toastErr('Data tidak ditemukan'); return; }
+    $('#formRole [name=id]').val(d.id);
+    $('#formRole [name=nama]').val(d.nama);
+    $('#formRole [name=keterangan]').val(d.keterangan);
+    resetTree();
+    (d.permission_ids || []).forEach(function(pid){
+      $('.js-perm[value="' + pid + '"]').prop('checked', true);
+    });
+    syncMenuAll();
+    if (d.nama === 'super_admin') {
+      $('.js-perm, .js-menu-all').prop('checked', true).prop('disabled', true);
+    }
+    $('#modalRole').modal('show');
+  });
+}
+
+$('#formRole').on('submit', function(e){
+  e.preventDefault();
+  const permissions = $('.js-perm:checked').map(function(){ return parseInt($(this).val()); }).get();
+  const payload = {
+    id: $('#formRole [name=id]').val(),
+    nama: $('#formRole [name=nama]').val(),
+    keterangan: $('#formRole [name=keterangan]').val(),
+    permissions: permissions
+  };
+  $.ajax({
+    url: '/role/json/save', type: 'POST', contentType: 'application/json', data: JSON.stringify(payload),
+    success: function(res){ $('#modalRole').modal('hide'); table.ajax.reload(); toastOk(res.message); },
+    error: function(xhr){ toastErr(xhr.responseJSON ? xhr.responseJSON.message : 'Gagal menyimpan'); }
+  });
+});
+
+function hapusData(id){
+  Swal.fire({ title: 'Hapus role ini?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' })
+    .then(function(r){
+      if (r.isConfirmed) {
+        $.post('/role/json/delete', { id: id }, function(res){ table.ajax.reload(); toastOk(res.message); })
+          .fail(function(xhr){ toastErr(xhr.responseJSON ? xhr.responseJSON.message : 'Gagal menghapus'); });
+      }
+    });
+}
+</script>
+{{end}}

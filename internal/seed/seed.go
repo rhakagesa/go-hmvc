@@ -5,27 +5,11 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
+
+	"github.com/rhakagesa/go-hmvc/internal/access"
 )
 
-// permissionCatalog adalah daftar izin dasar (menu, aksi, label).
-func permissionCatalog() [][3]string {
-	return [][3]string{
-		{"DASHBOARD", "OPEN", "Lihat Dashboard"},
-		{"USER", "OPEN", "Lihat Pengguna"},
-		{"USER", "CREATE", "Tambah Pengguna"},
-		{"USER", "EDIT", "Ubah Pengguna"},
-		{"USER", "DELETE", "Hapus Pengguna"},
-		{"ROLE", "OPEN", "Lihat Role"},
-		{"ROLE", "CREATE", "Tambah Role"},
-		{"ROLE", "EDIT", "Ubah Role"},
-		{"ROLE", "DELETE", "Hapus Role"},
-		{"ACTIVITY_LOG", "OPEN", "Lihat Activity Log"},
-		{"SETTING", "OPEN", "Lihat Setting"},
-		{"SETTING", "EDIT", "Ubah Setting"},
-	}
-}
-
-// Run mengisi data awal: role, permission, dan akun superadmin.
+// Run mengisi data awal: role, permission (dari katalog), setting, superadmin.
 func Run(db *gorm.DB) error {
 	// Role dasar
 	roles := [][2]string{
@@ -40,11 +24,17 @@ func Run(db *gorm.DB) error {
 		}
 	}
 
-	// Permission dasar
-	for _, p := range permissionCatalog() {
-		if err := db.Exec("INSERT IGNORE INTO permissions (menu, aksi, label) VALUES (?,?,?)",
-			p[0], p[1], p[2]).Error; err != nil {
-			return err
+	// Sinkron katalog -> permissions
+	for _, m := range access.Menus() {
+		for _, a := range m.Actions {
+			label := m.Label + " - " + a.Label
+			if err := db.Exec(
+				"INSERT INTO permissions (menu, aksi, label, grup) VALUES (?,?,?,?) "+
+					"ON DUPLICATE KEY UPDATE label = VALUES(label), grup = VALUES(grup)",
+				m.Code, a.Code, label, m.Group,
+			).Error; err != nil {
+				return err
+			}
 		}
 	}
 

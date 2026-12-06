@@ -19,8 +19,12 @@ CREATE TABLE IF NOT EXISTS `roles` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `nama` VARCHAR(255) NOT NULL,
   `keterangan` VARCHAR(255) NULL,
+  `created_by` BIGINT UNSIGNED NULL,
+  `updated_by` BIGINT UNSIGNED NULL,
+  `deleted_by` BIGINT UNSIGNED NULL,
   `created_at` DATETIME NULL,
   `updated_at` DATETIME NULL,
+  `deleted_at` DATETIME NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `roles_nama_unique` (`nama`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -30,6 +34,7 @@ CREATE TABLE IF NOT EXISTS `permissions` (
   `menu` VARCHAR(100) NOT NULL,
   `aksi` VARCHAR(100) NOT NULL,
   `label` VARCHAR(150) NULL,
+  `grup` VARCHAR(100) NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `permissions_menu_aksi_unique` (`menu`, `aksi`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

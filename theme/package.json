@@ -1,0 +1,17 @@
+{
+  "name": "go-hmvc-theme",
+  "private": true,
+  "description": "Build tema Go HMVC dari source SCSS Mazer (kustom warna & font).",
+  "scripts": {
+    "build": "sass scss/app.scss ../web/static/vendor/mazer/css/app.css --load-path=node_modules --load-path=scss --no-source-map --style=compressed && sass scss/themes/dark/app-dark.scss ../web/static/vendor/mazer/css/app-dark.css --load-path=node_modules --load-path=scss --no-source-map --style=compressed && sass scss/pages/auth.scss ../web/static/vendor/mazer/css/auth.css --load-path=node_modules --load-path=scss --no-source-map --style=compressed"
+  },
+  "devDependencies": {
+    "@sweetalert2/theme-dark": "5.0.15",
+    "bootstrap": "5.3.3",
+    "bootstrap-icons": "1.10.5",
+    "perfect-scrollbar": "1.5.5",
+    "sass": "^1.79.4",
+    "sweetalert2": "11.7.12",
+    "wawoff2": "2.0.1"
+  }
+}

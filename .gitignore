@@ -4,3 +4,4 @@ bin/
 *.log
 .DS_Store
 .vendor-src/
+theme/node_modules/

@@ -2,7 +2,11 @@
 <nav class="navbar navbar-expand navbar-light">
   <div class="container-fluid">
     <button class="btn btn-icon" id="sidebarToggle" title="Menu" aria-label="Menu"><i class="bi bi-list"></i></button>
-    <div class="ms-auto">
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <div class="form-check form-switch mb-0" title="Mode gelap/terang">
+        <input class="form-check-input" type="checkbox" role="switch" id="toggle-dark">
+        <label class="form-check-label" for="toggle-dark"><i class="bi bi-moon-stars-fill"></i></label>
+      </div>
       <div class="dropdown">
         <button class="btn dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
           <i class="bi bi-person-circle"></i>

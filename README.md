@@ -29,6 +29,16 @@ Akun awal (dibuat otomatis oleh seeder):
 - Email: `admin@example.com`
 - Kata sandi: `admin123`
 
+## Tema (warna & font)
+
+Tema di-build dari source SCSS Mazer (file hasil ada di `web/static/vendor/mazer/css`).
+
+- Ubah warna primary: `theme/scss/_variables.scss` -> `$blue`.
+- Ubah font: `theme/scss/_variables.scss` (`$font-family-base`) + `theme/scss/_fonts.scss`.
+- Rebuild: `make theme` (butuh Node/npm).
+
+Toggle terang/gelap memakai `components/dark.js` + switch `#toggle-dark`.
+
 ## Struktur
 
 ```
